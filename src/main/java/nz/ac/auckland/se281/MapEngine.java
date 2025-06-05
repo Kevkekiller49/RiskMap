@@ -42,16 +42,28 @@ public class MapEngine {
 
   /** this method is invoked when the user run the command info-country. */
   public void showInfoCountry() {
-    MessageCli.INSERT_COUNTRY.printMessage();
-    String input = Utils.scanner.nextLine().trim();
-    Country country = countriesMap.get(input);
-    if (country != null) {
-      List<String> neighbors = adjacencyMap.get(input);
-      MessageCli.COUNTRY_INFO.printMessage(
-          country.name, country.continent, String.valueOf(country.fuel), neighbors.toString());
-    } else {
-      MessageCli.INVALID_COUNTRY.printMessage(input);
+    while (true) {
+      MessageCli.INSERT_COUNTRY.printMessage();
+      String input = Utils.scanner.nextLine().trim();
+      String formattedInput = Utils.capitalizeFirstLetterOfEachWord(input);
+      try {
+        Country country = getCountryOrThrow(formattedInput);
+        List<String> neighbors = adjacencyMap.get(formattedInput);
+        MessageCli.COUNTRY_INFO.printMessage(
+            country.name, country.continent, String.valueOf(country.fuel), neighbors.toString());
+        break; // Exit loop on success
+      } catch (InvalidCountryException e) {
+        MessageCli.INVALID_COUNTRY.printMessage(formattedInput);
+      }
     }
+  }
+
+  private Country getCountryOrThrow(String countryName) throws InvalidCountryException {
+    Country country = countriesMap.get(countryName);
+    if (country == null) {
+      throw new InvalidCountryException(countryName);
+    }
+    return country;
   }
 
   /** this method is invoked when the user run the command show-route. */
@@ -64,7 +76,7 @@ public class MapEngine {
       List<String> route = Arrays.asList(source, destination);
       MessageCli.ROUTE_INFO.printMessage(route.toString());
     } else {
-  
+
     }
   }
 
