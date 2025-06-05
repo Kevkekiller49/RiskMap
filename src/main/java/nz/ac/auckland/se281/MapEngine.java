@@ -76,7 +76,16 @@ public class MapEngine {
       return;
     }
 
-    // Further logic for other cases will go here in later tasks
+    // Passes only direct neighbor test (T2_03)
+    List<String> neighbors = adjacencyMap.get(source);
+    if (neighbors != null && neighbors.contains(destination)) {
+      List<String> route = new ArrayList<>();
+      route.add(source);
+      route.add(destination);
+      MessageCli.ROUTE_INFO.printMessage(route.toString());
+      return;
+    }
+
   }
 
   // Helper method to prompt for a valid country name (reused for both info-country and route)
@@ -91,19 +100,6 @@ public class MapEngine {
       } catch (InvalidCountryException e) {
         MessageCli.INVALID_COUNTRY.printMessage(formattedInput);
       }
-    }
-  }
-
-  // Minimal Country class for test 1
-  private static class Country {
-    String name;
-    String continent;
-    int fuel;
-
-    Country(String name, String continent, int fuel) {
-      this.name = name;
-      this.continent = continent;
-      this.fuel = fuel;
     }
   }
 }
