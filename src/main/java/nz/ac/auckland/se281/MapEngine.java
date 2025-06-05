@@ -68,15 +68,29 @@ public class MapEngine {
 
   /** this method is invoked when the user run the command show-route. */
   public void showRoute() {
-    MessageCli.INSERT_SOURCE.printMessage();
-    String source = Utils.scanner.nextLine().trim();
-    MessageCli.INSERT_DESTINATION.printMessage();
-    String destination = Utils.scanner.nextLine().trim();
-    if (countriesMap.containsKey(source) && countriesMap.containsKey(destination)) {
-      List<String> route = Arrays.asList(source, destination);
-      MessageCli.ROUTE_INFO.printMessage(route.toString());
-    } else {
+    String source = promptForValidCountry(MessageCli.INSERT_SOURCE);
+    String destination = promptForValidCountry(MessageCli.INSERT_DESTINATION);
 
+    if (source.equals(destination)) {
+      MessageCli.NO_CROSSBORDER_TRAVEL.printMessage();
+      return;
+    }
+
+    // Further logic for other cases will go here in later tasks
+  }
+
+  // Helper method to prompt for a valid country name (reused for both info-country and route)
+  private String promptForValidCountry(MessageCli prompt) {
+    while (true) {
+      prompt.printMessage();
+      String input = Utils.scanner.nextLine().trim();
+      String formattedInput = Utils.capitalizeFirstLetterOfEachWord(input);
+      try {
+        getCountryOrThrow(formattedInput);
+        return formattedInput;
+      } catch (InvalidCountryException e) {
+        MessageCli.INVALID_COUNTRY.printMessage(formattedInput);
+      }
     }
   }
 
