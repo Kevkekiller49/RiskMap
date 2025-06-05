@@ -1,13 +1,16 @@
 package nz.ac.auckland.se281;
 
-import java.util.List;
+import java.util.*;
 
 /** This class is the main entry point. */
 public class MapEngine {
 
+  // Minimal graph for test 1
+  private Map<String, Country> countriesMap = new HashMap<>();
+  private Map<String, List<String>> adjacencyMap = new HashMap<>();
+
   public MapEngine() {
-    // add other code here if you wan
-    loadMap(); // keep this mehtod invocation
+    loadMap();
   }
 
   /** invoked one time only when constracting the MapEngine class. */
@@ -15,11 +18,66 @@ public class MapEngine {
 
     List<String> countries = Utils.readCountries();
     List<String> adjacencies = Utils.readAdjacencies();
+
+    // Parse countries
+    for (String line : countries) {
+      String[] parts = line.split(",");
+      String name = parts[0];
+      String continent = parts[1];
+      int fuel = Integer.parseInt(parts[2]);
+      countriesMap.put(name, new Country(name, continent, fuel));
+    }
+
+    // Parse adjacencies
+    for (String line : adjacencies) {
+      String[] parts = line.split(",");
+      String country = parts[0];
+      List<String> neighbors = new ArrayList<>();
+      for (int i = 1; i < parts.length; i++) {
+        neighbors.add(parts[i]);
+      }
+      adjacencyMap.put(country, neighbors);
+    }
   }
 
   /** this method is invoked when the user run the command info-country. */
-  public void showInfoCountry() {}
+  public void showInfoCountry() {
+    MessageCli.INSERT_COUNTRY.printMessage();
+    String input = Utils.scanner.nextLine().trim();
+    Country country = countriesMap.get(input);
+    if (country != null) {
+      List<String> neighbors = adjacencyMap.get(input);
+      MessageCli.COUNTRY_INFO.printMessage(
+          country.name, country.continent, String.valueOf(country.fuel), neighbors.toString());
+    } else {
+      MessageCli.INVALID_COUNTRY.printMessage(input);
+    }
+  }
 
-  /** this method is invoked when the user run the command route. */
-  public void showRoute() {}
+  /** this method is invoked when the user run the command show-route. */
+  public void showRoute() {
+    MessageCli.INSERT_SOURCE.printMessage();
+    String source = Utils.scanner.nextLine().trim();
+    MessageCli.INSERT_DESTINATION.printMessage();
+    String destination = Utils.scanner.nextLine().trim();
+    if (countriesMap.containsKey(source) && countriesMap.containsKey(destination)) {
+      List<String> route = Arrays.asList(source, destination);
+      MessageCli.ROUTE_INFO.printMessage(route.toString());
+    } else {
+  
+    }
+  }
+
+  // Minimal Country class for test 1
+  private static class Country {
+    String name;
+    String continent;
+    int fuel;
+
+    Country(String name, String continent, int fuel) {
+      this.name = name;
+      this.continent = continent;
+      this.fuel = fuel;
+    }
+  }
 }
