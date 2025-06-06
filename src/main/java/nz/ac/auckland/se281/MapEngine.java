@@ -79,6 +79,31 @@ public class MapEngine {
     List<String> route = riskMap.findShortestPath(source, destination);
     if (route != null) {
       MessageCli.ROUTE_INFO.printMessage(route.toString());
+
+      // Use LinkedHashMap to preserve order of first appearance
+      Map<String, Integer> continentFuel = new LinkedHashMap<>();
+      for (int i = 0; i < route.size(); i++) {
+        String countryName = route.get(i);
+        Country country = countriesMap.get(countryName);
+        String continent = country.continent;
+        // Add continent if first appearance
+        continentFuel.putIfAbsent(continent, 0);
+        // Only add fuel for intermediate countries (not source or destination)
+        if (i != 0 && i != route.size() - 1) {
+          continentFuel.put(continent, continentFuel.get(continent) + country.fuel);
+        }
+      }
+      // Build output string
+      StringBuilder sb = new StringBuilder();
+      sb.append("[");
+      boolean first = true;
+      for (Map.Entry<String, Integer> entry : continentFuel.entrySet()) {
+        if (!first) sb.append(", ");
+        sb.append(entry.getKey()).append(" (").append(entry.getValue()).append(")");
+        first = false;
+      }
+      sb.append("]");
+      MessageCli.CONTINENT_INFO.printMessage(sb.toString());
     }
     // No else needed; valid input guarantees a path
   }
