@@ -113,6 +113,19 @@ public class MapEngine {
         totalFuel += country.fuel;
       }
       MessageCli.FUEL_INFO.printMessage(String.valueOf(totalFuel));
+
+      // Find the continent with the most fuel spent (first in order if tie)
+      String maxContinent = null;
+      int maxFuel = -1;
+      for (Map.Entry<String, Integer> entry : continentFuel.entrySet()) {
+        if (entry.getValue() > maxFuel) {
+          maxFuel = entry.getValue();
+          maxContinent = entry.getKey();
+        }
+      }
+      if (maxContinent != null) {
+        MessageCli.FUEL_CONTINENT_INFO.printMessage(maxContinent + " (" + maxFuel + ")");
+      }
     }
     // No else needed; valid input guarantees a path
   }
