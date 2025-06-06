@@ -104,6 +104,15 @@ public class MapEngine {
       }
       sb.append("]");
       MessageCli.CONTINENT_INFO.printMessage(sb.toString());
+
+      // Calculate total fuel spent (excluding source and destination)
+      int totalFuel = 0;
+      for (int i = 1; i < route.size() - 1; i++) {
+        String countryName = route.get(i);
+        Country country = countriesMap.get(countryName);
+        totalFuel += country.fuel;
+      }
+      MessageCli.FUEL_INFO.printMessage(String.valueOf(totalFuel));
     }
     // No else needed; valid input guarantees a path
   }
