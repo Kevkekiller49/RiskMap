@@ -4,13 +4,13 @@ import java.util.*;
 
 /** This class is the main entry point. */
 public class MapEngine {
-
-  // Minimal graph for test 1
   private Map<String, Country> countriesMap = new HashMap<>();
   private Map<String, List<String>> adjacencyMap = new HashMap<>();
+  private RiskMap riskMap;
 
   public MapEngine() {
     loadMap();
+    riskMap = new RiskMap(countriesMap, adjacencyMap);
   }
 
   /** invoked one time only when constracting the MapEngine class. */
@@ -76,16 +76,11 @@ public class MapEngine {
       return;
     }
 
-    // Passes only direct neighbor test (T2_03)
-    List<String> neighbors = adjacencyMap.get(source);
-    if (neighbors != null && neighbors.contains(destination)) {
-      List<String> route = new ArrayList<>();
-      route.add(source);
-      route.add(destination);
+    List<String> route = riskMap.findShortestPath(source, destination);
+    if (route != null) {
       MessageCli.ROUTE_INFO.printMessage(route.toString());
-      return;
     }
-
+    // No else needed; valid input guarantees a path
   }
 
   // Helper method to prompt for a valid country name (reused for both info-country and route)
