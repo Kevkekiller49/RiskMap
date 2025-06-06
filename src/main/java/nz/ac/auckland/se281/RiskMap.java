@@ -3,11 +3,11 @@ package nz.ac.auckland.se281;
 import java.util.*;
 
 public class RiskMap {
-  private Map<String, Country> countriesMap;
+
   private Map<String, List<String>> adjacencyMap;
 
   public RiskMap(Map<String, Country> countriesMap, Map<String, List<String>> adjacencyMap) {
-    this.countriesMap = countriesMap;
+    // countriesMap parameter can be removed from the constructor if not needed elsewhere
     this.adjacencyMap = adjacencyMap;
   }
 
