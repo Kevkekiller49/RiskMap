@@ -6,11 +6,11 @@ package nz.ac.auckland.se281;
  */
 public class Country {
   // The name of the country
-  String name;
+  private String name;
   // The continent the country belongs to
-  String continent;
+  private String continent;
   // The fuel cost to cross the country
-  int fuel;
+  private int fuel;
 
   /**
    * Constructs a Country object with the given name, continent, and fuel cost.
@@ -23,5 +23,20 @@ public class Country {
     this.name = name;
     this.continent = continent;
     this.fuel = fuel;
+  }
+
+  /** Returns the name of the country. */
+  public String getName() {
+    return name;
+  }
+
+  /** Returns the continent of the country. */
+  public String getContinent() {
+    return continent;
+  }
+
+  /** Returns the fuel cost to cross the country. */
+  public int getFuel() {
+    return fuel;
   }
 }

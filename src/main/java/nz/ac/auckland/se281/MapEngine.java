@@ -1,6 +1,10 @@
 package nz.ac.auckland.se281;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * This class is the main entry point for the Risk map engine. It loads the map data, processes
@@ -62,7 +66,10 @@ public class MapEngine {
         Country country = getCountryOrThrow(formattedInput);
         List<String> neighbors = adjacencyMap.get(formattedInput);
         MessageCli.COUNTRY_INFO.printMessage(
-            country.name, country.continent, String.valueOf(country.fuel), neighbors.toString());
+            country.getName(),
+            country.getContinent(),
+            String.valueOf(country.getFuel()),
+            neighbors.toString());
         break; // Exit loop on success
       } catch (InvalidCountryException e) {
         MessageCli.INVALID_COUNTRY.printMessage(formattedInput);
@@ -109,12 +116,12 @@ public class MapEngine {
       for (int i = 0; i < route.size(); i++) {
         String countryName = route.get(i);
         Country country = countriesMap.get(countryName);
-        String continent = country.continent;
+        String continent = country.getContinent();
         // Add continent if first appearance
         continentFuel.putIfAbsent(continent, 0);
         // Only add fuel for intermediate countries (not source or destination)
         if (i != 0 && i != route.size() - 1) {
-          continentFuel.put(continent, continentFuel.get(continent) + country.fuel);
+          continentFuel.put(continent, continentFuel.get(continent) + country.getFuel());
         }
       }
       // Build continent info output string
@@ -122,7 +129,9 @@ public class MapEngine {
       sb.append("[");
       boolean first = true;
       for (Map.Entry<String, Integer> entry : continentFuel.entrySet()) {
-        if (!first) sb.append(", ");
+        if (!first) {
+          sb.append(", ");
+        }
         sb.append(entry.getKey()).append(" (").append(entry.getValue()).append(")");
         first = false;
       }
@@ -134,7 +143,7 @@ public class MapEngine {
       for (int i = 1; i < route.size() - 1; i++) {
         String countryName = route.get(i);
         Country country = countriesMap.get(countryName);
-        totalFuel += country.fuel;
+        totalFuel += country.getFuel();
       }
       MessageCli.FUEL_INFO.printMessage(String.valueOf(totalFuel));
 
@@ -162,6 +171,9 @@ public class MapEngine {
    * @return the validated and formatted country name
    */
   private String promptForValidCountry(MessageCli prompt) {
+    // This method repeatedly prompts the user for a country name,
+    // capitalizes it, and checks if it exists in the map.
+    // If not, it prints an error and asks again.
     while (true) {
       prompt.printMessage();
       String input = Utils.scanner.nextLine().trim();
