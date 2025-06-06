@@ -2,24 +2,33 @@ package nz.ac.auckland.se281;
 
 import java.util.*;
 
-/** This class is the main entry point. */
+/**
+ * This class is the main entry point for the Risk map engine. It loads the map data, processes
+ * commands, and manages country and route information.
+ */
 public class MapEngine {
+  // Stores country name to Country object mapping
   private Map<String, Country> countriesMap = new HashMap<>();
+  // Stores country name to list of neighboring country names
   private Map<String, List<String>> adjacencyMap = new HashMap<>();
+  // Encapsulates graph logic for route finding
   private RiskMap riskMap;
 
+  /** Constructs the MapEngine and loads the map data. */
   public MapEngine() {
     loadMap();
     riskMap = new RiskMap(countriesMap, adjacencyMap);
   }
 
-  /** invoked one time only when constracting the MapEngine class. */
+  /**
+   * Loads countries and adjacencies from files and populates the data structures. Invoked only once
+   * during construction.
+   */
   private void loadMap() {
-
     List<String> countries = Utils.readCountries();
     List<String> adjacencies = Utils.readAdjacencies();
 
-    // Parse countries
+    // Parse countries and populate countriesMap
     for (String line : countries) {
       String[] parts = line.split(",");
       String name = parts[0];
@@ -28,7 +37,7 @@ public class MapEngine {
       countriesMap.put(name, new Country(name, continent, fuel));
     }
 
-    // Parse adjacencies
+    // Parse adjacencies and populate adjacencyMap
     for (String line : adjacencies) {
       String[] parts = line.split(",");
       String country = parts[0];
@@ -40,7 +49,10 @@ public class MapEngine {
     }
   }
 
-  /** this method is invoked when the user run the command info-country. */
+  /**
+   * Handles the info-country command. Prompts the user for a country name, validates it, and prints
+   * country information.
+   */
   public void showInfoCountry() {
     while (true) {
       MessageCli.INSERT_COUNTRY.printMessage();
@@ -58,6 +70,13 @@ public class MapEngine {
     }
   }
 
+  /**
+   * Retrieves a Country object by name or throws an exception if not found.
+   *
+   * @param countryName the name of the country to retrieve
+   * @return the Country object
+   * @throws InvalidCountryException if the country does not exist
+   */
   private Country getCountryOrThrow(String countryName) throws InvalidCountryException {
     Country country = countriesMap.get(countryName);
     if (country == null) {
@@ -66,21 +85,26 @@ public class MapEngine {
     return country;
   }
 
-  /** this method is invoked when the user run the command show-route. */
+  /**
+   * Handles the route command. Prompts for source and destination, finds the shortest path, and
+   * prints route and fuel info.
+   */
   public void showRoute() {
     String source = promptForValidCountry(MessageCli.INSERT_SOURCE);
     String destination = promptForValidCountry(MessageCli.INSERT_DESTINATION);
 
+    // If source and destination are the same, no travel is needed
     if (source.equals(destination)) {
       MessageCli.NO_CROSSBORDER_TRAVEL.printMessage();
       return;
     }
 
+    // Find the shortest route using RiskMap
     List<String> route = riskMap.findShortestPath(source, destination);
     if (route != null) {
       MessageCli.ROUTE_INFO.printMessage(route.toString());
 
-      // Use LinkedHashMap to preserve order of first appearance
+      // Use LinkedHashMap to preserve order of first appearance for continents
       Map<String, Integer> continentFuel = new LinkedHashMap<>();
       for (int i = 0; i < route.size(); i++) {
         String countryName = route.get(i);
@@ -93,7 +117,7 @@ public class MapEngine {
           continentFuel.put(continent, continentFuel.get(continent) + country.fuel);
         }
       }
-      // Build output string
+      // Build continent info output string
       StringBuilder sb = new StringBuilder();
       sb.append("[");
       boolean first = true;
@@ -130,7 +154,13 @@ public class MapEngine {
     // No else needed; valid input guarantees a path
   }
 
-  // Helper method to prompt for a valid country name (reused for both info-country and route)
+  /**
+   * Prompts the user for a valid country name using the given prompt message. Keeps prompting until
+   * a valid country is entered.
+   *
+   * @param prompt the MessageCli prompt to display
+   * @return the validated and formatted country name
+   */
   private String promptForValidCountry(MessageCli prompt) {
     while (true) {
       prompt.printMessage();
